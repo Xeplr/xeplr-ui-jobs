@@ -417,9 +417,9 @@ function RemoteSelect({ field, value, onChange, dependsOnValue }) {
             <div className="jb-picks-list">
               {shown.map((o) => (
                 <label key={o.value} className="jb-pick">
-                  <input type="checkbox" checked={picked.includes(String(o.value))}
+                  <input type="checkbox" checked={picked.includes(String(o.value))} disabled={Boolean(o.locked) && !picked.includes(String(o.value))}
                     onChange={() => onChange(toggled(picked, String(o.value), options))} />
-                  <span>{o.label}</span>
+                  <span>{optionText(o)}</span>
                 </label>
               ))}
             </div>
@@ -444,13 +444,26 @@ function RemoteSelect({ field, value, onChange, dependsOnValue }) {
             : options.length ? 'Choose…'
             : 'Nothing to choose from'}
         </option>
-        {(options || []).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        {(options || []).map((o) => <option key={o.value} value={o.value} disabled={Boolean(o.locked)}>{optionText(o)}</option>)}
       </select>
       {failed
         ? <span className="jb-help jb-warn">Could not load the list.</span>
+        : lockedPick(options, value) ? <span className="jb-help jb-warn">{lockedPick(options, value)}</span>
         : field.description && <span className="jb-help">{field.description}</span>}
     </div>
   )
+}
+
+// A LOCKED OPTION (the host's list marks it: @xeplr/ui-utils createOptionSources
+// `locked`/`why`) is offered greyed with its reason — "Fraud check — Needs an
+// AutoML seat" — and cannot be picked. One already picked says why it will
+// not run.
+function optionText(o) {
+  return o.locked && o.why ? o.label + ' — ' + o.why : o.label
+}
+function lockedPick(options, value) {
+  const o = (options || []).find((x) => x.locked && String(x.value) === String(value))
+  return o ? o.label + ': ' + (o.why || 'cannot be used') : ''
 }
 
 /** One input, rendered as whatever its declared type actually is. */
