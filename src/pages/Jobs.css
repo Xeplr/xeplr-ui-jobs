@@ -452,3 +452,18 @@
 .jb-pill--system { background: var(--xeplr-tag-bg, #f0efe9); color: var(--xeplr-text-secondary, #6b6a63); margin-left: 6px; }
 .jb-system-note { margin: 8px 0 0; font-size: 13px; color: var(--muted, var(--xeplr-text-secondary, #6b6a63)); }
 .jb-help--error { color: var(--xeplr-danger, #b42318); }
+
+/* Saved, paused (jobsList.js pausedNotice): one line above the list, with the
+   one thing to do about it. */
+.jb-notice {
+  display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 10px 12px;
+  border: 1px solid var(--xeplr-warning, #b54708); border-radius: 8px;
+  background: color-mix(in srgb, var(--xeplr-warning, #b54708) 10%, transparent);
+  font-size: 13.5px;
+}
+.jb-notice > span { flex: 1; }
+.jb-notice-close {
+  border: 0; background: transparent; color: inherit; font-size: 18px; line-height: 1;
+  cursor: pointer; padding: 0 4px; opacity: 0.7;
+}
+.jb-notice-close:hover { opacity: 1; }

@@ -16,7 +16,7 @@ No design-validation layer.
 - `src/lib/incrementalModel.js` — "Each run takes": `incrementalChoices`, `incrementalDraft`, `incrementalBody` (none / `period` / `watermark` + `reloadDays`).
 - `src/lib/newJobModel.js` — `newJobFrom(params, actions)` (untrusted link → draft), `newJobQuery()`, `NEW_JOB_KEYS`.
 - `src/lib/parametersModel.js` — procedure parameter rows ⇄ text, `{window.from}`/`{window.to}` bindings from the run contract.
-- `src/pages/jobsList.js` — pure: `jobState`, `isSystemJob`, `describeCron`, `nextRunLabel`, `prepareJobs` (search/sort), `latestByJob`, `progressStale` (`SILENT_MS`), `timezoneProblem`. `multiPick.js`, `relativeTime.js` — small helpers.
+- `src/pages/jobsList.js` — pure: `jobState`, `isSystemJob`, `describeCron`, `nextRunLabel`, `prepareJobs` (search/sort), `latestByJob`, `progressStale` (`SILENT_MS`), `timezoneProblem`, `pausedNotice` (the "saved, paused" bar above the list after a save). `multiPick.js`, `relativeTime.js` — small helpers.
 - Controllers: `src/useJobsUrl.js` (all screen state in the query: `edit`, `step`, `runs`, `log`, `q`, `sort`, `action`, `inputs`, `name`), `src/useJobChainController.js` (After-this-job rows, `check`, `save`), `src/useRunContract.js` (module-cached `GET /jobs/run-contract`).
 - `src/pages/Jobs.jsx` — default `Jobs({ breadcrumb, uploadLink })`: list, live polling, `JobRuns`, `OccurrenceLogs`, `JobEditor` (steps `BASE_STEPS` + `AFTER_STEP`), `ActionInput`, `RemoteSelect`, `fromFieldValues`, `badJson`. `Jobs.css` (`jb-*`).
 - `src/components/` — `CronScheduleField.jsx` (`csf-*`), `JobChainSection.jsx` (view for `useJobChainController`), `ParametersField.jsx` (`NameBox` suggestions).

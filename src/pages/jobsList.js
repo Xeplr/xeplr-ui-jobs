@@ -234,3 +234,16 @@ export function lastSeenLabel(occurrence, now = Date.now()) {
   if (secs < 3600) return `last seen ${Math.floor(secs / 60)} min ago`
   return `last seen ${Math.floor(secs / 3600)} h ago`
 }
+
+
+/**
+ * After a save: the line that says a scheduled job will NOT run, or null.
+ * New jobs are saved Paused on purpose (write it now, start it later — see
+ * Jobs.jsx JobEditor), and a schedule set and saved looked like a job that
+ * would run. Read from the job as the list has it now, so turning it on
+ * anywhere makes the line go.
+ */
+export function pausedNotice(job) {
+  if (!job || isSystemJob(job) || !job.schedule || job.status !== 'pause') return null
+  return '"' + (job.name || 'This job') + '" is saved, paused: it will not run on its schedule until you turn it on.'
+}

@@ -155,6 +155,8 @@ A job's saved `acceptsInputs` (what the job before may fill) is kept as it is bu
 
 A new job with a schedule defaults to **Paused**, so it can be written now and started later. A job with no schedule is saved as `ready` and runs only when triggered.
 
+**Saved, paused, said:** a scheduled job saved paused (new or edited) gets a bar above the list: "‹name› is saved, paused: it will not run on its schedule until you turn it on", with **Turn on**. A schedule set and saved used to look like a job that runs. The bar reads the job as the list has it now (`pausedNotice` in `jobsList.js`), so turning it on, here or from its row, makes it go.
+
 ## Opening a new job already filled in
 
 A host can link straight to a new job with its action and inputs chosen, e.g. BI's "+ New job" on a movement:
