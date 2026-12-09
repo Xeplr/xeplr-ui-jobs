@@ -9,7 +9,7 @@ import {
 } from '../api/jobs.js'
 import {
   jobState, STATE_LABELS, describeCron, nextRunLabel, durationLabel,
-  isSystemJob, SYSTEM_JOB_TEXT, timezoneProblem,
+  isSystemJob, SYSTEM_JOB_TEXT, timezoneProblem, pausedNotice,
   latestByJob, prepareJobs, progressLabel, progressStale, lastSeenLabel
 } from './jobsList.js'
 import CronScheduleField from '../components/CronScheduleField.jsx'
@@ -641,8 +641,8 @@ function JobEditor({ job, jobs, actions, onCancel, onSaved, stepKey, onStep }) {
         acceptsInputs: draft.acceptsInputs.filter((n) => acceptableFields(fields).some((f) => f.name === n)),
         ...incremental.body
       })
+      const newId = job?.id || (res && Array.isArray(res.updatedIds) ? res.updatedIds[0] : null)
       if (!job?.id) {
-        const newId = res && Array.isArray(res.updatedIds) ? res.updatedIds[0] : null
         try {
           await chain.save(newId, name)
         } catch (err) {
@@ -650,7 +650,8 @@ function JobEditor({ job, jobs, actions, onCancel, onSaved, stepKey, onStep }) {
           raiseSnackbar(`The job was saved, but its "After this job" rules were not: ${err.message}`, { design: 'error' })
         }
       }
-      onSaved()
+      // Which job was saved, so the list can say when it will not run.
+      onSaved(newId)
     } catch (err) {
       raiseSnackbar(err.message || 'Could not save the job', { design: 'error' })
     } finally {
@@ -1082,6 +1083,9 @@ export default function Jobs({ breadcrumb: Breadcrumb, uploadLink } = {}) {
     () => Object.fromEntries((jobs || []).map((j) => [j.id, j])),
     [jobs]
   )
+  // The job just saved, and what to say about it (null: nothing).
+  const [savedId, setSavedId] = useState(null)
+  const savedNotice = savedId ? pausedNotice(jobsById[savedId]) : null
 
   async function act(id, fn, failure) {
     setBusyId(id)
@@ -1177,8 +1181,20 @@ export default function Jobs({ breadcrumb: Breadcrumb, uploadLink } = {}) {
           stepKey={url.step}
           onStep={(key) => url.set({ step: key === 'job' ? null : key }, { replace: true })}
           onCancel={() => setEditing(null)}
-          onSaved={() => { setEditing(null); load() }}
+          onSaved={(id) => { setEditing(null); setSavedId(id || null); load() }}
         />
+      )}
+
+      {/* SAVED, PAUSED (jobsList.js pausedNotice): a scheduled job saved
+          paused would otherwise look like one that runs. Goes once it is
+          turned on, here or from its row. */}
+      {!editing && savedNotice && (
+        <div className="jb-notice" role="status">
+          <span>{savedNotice}</span>
+          <button type="button" className="jb-primary" disabled={busyId === savedId}
+            onClick={() => act(savedId, resumeJob, 'Could not turn it on')}>Turn on</button>
+          <button type="button" className="jb-notice-close" aria-label="Dismiss" onClick={() => setSavedId(null)}>×</button>
+        </div>
       )}
 
       {jobs && jobs.length === 0 && !editing && (

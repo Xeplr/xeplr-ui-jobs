@@ -7,7 +7,7 @@
 // opposite of the cron.
 import {
   jobState, describeCron, nextRunLabel, durationLabel, latestByJob, prepareJobs,
-  progressStale, lastSeenLabel, SILENT_MS, isSystemJob, SYSTEM_JOB_TEXT, timezoneProblem
+  progressStale, lastSeenLabel, SILENT_MS, isSystemJob, SYSTEM_JOB_TEXT, timezoneProblem, pausedNotice
 } from '../src/pages/jobsList.js'
 
 const results = []
@@ -141,6 +141,16 @@ console.log('\na system job, and a time zone')
   check('empty zone: the server\'s, no problem', timezoneProblem('') === null && timezoneProblem(null) === null)
   check('a real zone is fine', timezoneProblem('Asia/Kolkata') === null && timezoneProblem(' Europe/London ') === null)
   check('a made-up zone is named', /"Mars\/Olympus" is not a time zone/.test(timezoneProblem('Mars/Olympus')))
+}
+
+console.log('\nsaved, paused: said, with no doubt left')
+{
+  check('a scheduled job saved paused says it will not run', pausedNotice({ name: 'Nightly load', schedule: '0 2 * * *', status: 'pause' }) ===
+    '"Nightly load" is saved, paused: it will not run on its schedule until you turn it on.')
+  check('turned on (ready): nothing to say', pausedNotice({ name: 'Nightly load', schedule: '0 2 * * *', status: 'ready' }) === null)
+  check('no schedule: nothing runs it on its own anyway, so no line', pausedNotice({ name: 'By hand', schedule: null, status: 'pause' }) === null)
+  check('a system job, or none: no line', pausedNotice({ system: true, schedule: '* * * * *', status: 'pause' }) === null && pausedNotice(null) === null)
+  check('no name: still said', /^"This job" is saved, paused/.test(pausedNotice({ schedule: '0 2 * * *', status: 'pause' })))
 }
 
 const failed = results.filter(([, ok]) => !ok)
