@@ -470,8 +470,10 @@ function lockedPick(options, value) {
 function ActionInput({ field, value, onChange, inputs, contract }) {
   const id = `jb-in-${field.name}`
 
-  // Rows rather than JSON, for an input the action marks as parameters.
-  if (field.control === 'parameters') {
+  // Rows rather than JSON, for an input the action marks as parameters. Only a
+  // LIST is saved as rows ([{ name, value }]): an object field marked so (an
+  // email's values, { name: value }) keeps its box here, or the run refuses it.
+  if (field.control === 'parameters' && field.type !== 'object') {
     return <ParametersField field={field} value={value} onChange={onChange} contract={contract || []} inputs={inputs} />
   }
   const common = { id, value, onChange: (e) => onChange(e.target.value) }
