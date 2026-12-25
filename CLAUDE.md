@@ -32,7 +32,7 @@ No design-validation layer.
 - Editor steps / their order → `Jobs.jsx` → `BASE_STEPS`, `AFTER_STEP`, `JobEditor`
 - Input control per field type → `Jobs.jsx` → `ActionInput` (remote lists → `RemoteSelect`, params → `ParametersField`)
 - Typed conversion of inputs on save → `Jobs.jsx` → `fromFieldValues`, `toFieldValue`
-- Job state pill / labels → `jobsList.js` → `jobState`, `STATE_LABELS`; `Jobs.jsx` → `StatePill`, `RunPill`
+- Job state pill / labels → `jobsList.js` → `jobState`, `STATE_LABELS`; `Jobs.jsx` → `StatePill`, `RunPill` (`RUN_TONES`/`RUN_LABELS`/`RUN_TITLES`, incl. `waiting` = handed to a workflow)
 - Cron sentence → `jobsList.js` → `describeCron` (public export; hosts reuse it with `CronScheduleField`); presets → `CronScheduleField.jsx` → `CRON_PRESETS`
 - Search/sort → `jobsList.js` → `prepareJobs`
 - Poll speeds → `Jobs.jsx` live-updates effect
