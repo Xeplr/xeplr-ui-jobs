@@ -1,5 +1,6 @@
 // WHICH ROWS EACH RUN TAKES — the job's decision (@xeplr/jobs'
-// incrementalMode and reloadDays), not the action's.
+// incrementalMode and reloadDays, and for 'period' historyFrom + pieceSize:
+// load a big history in pieces, @xeplr/jobs 3.6), not the action's.
 //
 // Offered only for an action that takes a date range: one whose inputSchema
 // has a `window` field. "Continue from what is already loaded" needs the
@@ -30,22 +31,52 @@ export function incrementalChoices(action) {
   return out
 }
 
-/** The two fields as the form holds them: mode, and days as text. */
+/** One run's share of the history, as offered. '' = the whole history in one run. */
+export const PIECE_SIZES = [
+  { value: '', label: 'All at once' },
+  { value: 'hour', label: 'An hour per run' },
+  { value: 'day', label: 'A day per run' },
+  { value: 'week', label: 'A week per run' },
+  { value: 'month', label: 'A month per run' }
+]
+
+/** The fields as the form holds them: mode, days as text, the history's start as a date (YYYY-MM-DD), the piece. */
 export function incrementalDraft(job) {
   return {
     incrementalMode: (job && job.incrementalMode) || NONE,
-    reloadDays: job && job.reloadDays ? String(job.reloadDays) : ''
+    reloadDays: job && job.reloadDays ? String(job.reloadDays) : '',
+    historyFrom: job && job.historyFrom ? new Date(job.historyFrom).toISOString().slice(0, 10) : '',
+    pieceSize: (job && job.pieceSize) || ''
   }
 }
 
 /**
+ * 'period' only: where the history starts and how much of it one run loads.
+ * The date is read in UTC, where @xeplr/jobs cuts the pieces.
+ */
+function historyBody(draft) {
+  const day = String(draft.historyFrom || '').trim()
+  const piece = PIECE_SIZES.some((p) => p.value === draft.pieceSize) ? draft.pieceSize : ''
+  if (day && !/^\d{4}-\d{2}-\d{2}$/.test(day)) return { problem: 'Load history from takes a date — or leave it empty.' }
+  if (piece && !day) return { problem: 'Loading the history in pieces needs the date it starts from (Load history from).' }
+  return { body: { historyFrom: day ? day + 'T00:00:00.000Z' : null, pieceSize: piece || null } }
+}
+
+/**
  * What is saved. A mode the action no longer allows (the action was changed)
- * is cleared rather than kept; reloadDays belongs to 'watermark' only.
+ * is cleared rather than kept; reloadDays belongs to 'watermark' only, the
+ * history's start and piece to 'period' only (sent only with 'period', so a
+ * save in another mode works against a jobs server older than 3.6).
  * Returns { body } or { problem } in words.
  */
 export function incrementalBody(draft, action) {
   const allowed = incrementalChoices(action).map((c) => c.value)
   const mode = allowed.includes(draft.incrementalMode) ? draft.incrementalMode : NONE
+  if (mode === 'period') {
+    const history = historyBody(draft)
+    if (history.problem) return history
+    return { body: { incrementalMode: mode, reloadDays: null, ...history.body } }
+  }
   if (mode !== 'watermark') return { body: { incrementalMode: mode || null, reloadDays: null } }
   const text = String(draft.reloadDays == null ? '' : draft.reloadDays).trim()
   if (text === '') return { body: { incrementalMode: mode, reloadDays: null } }

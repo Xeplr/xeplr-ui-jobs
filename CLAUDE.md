@@ -13,7 +13,7 @@ No design-validation layer.
 - `src/api/jobs.js` — model, module-level `API_BASE`: `listJobs`, `listActiveRuns` (`/jobs/active`), `listOccurrences` (all, `limit=0`), `listJobOccurrences`, `listJobActions`, `saveJob`, `deleteJob`, `triggerJob`, `pauseJob`, `resumeJob`, `fetchOccurrenceLogs` (`/logs`, NOT under `API_BASE`), `getRunContract`, option sources (`createOptionSources` from `@xeplr/ui-utils`).
 - `src/api/jobChains.js` — `configureChainsApi`, `chainsEnabled`, `getChain`, `putChain` against `<chainsApiBase>/workflows/by-key|by-trigger|save`.
 - `src/lib/jobChainModel.js` — rules ⇄ form rows (`rulesToRows`, `rowsToRules`, `sameRules`, `blankRow`) and rules ⇄ workflow (`rulesToWorkflow`, `workflowToRules`, `shortcutKey` = `after-job-<id>`); `trigger.` prefixing of fields/bindings; `acceptableFields`.
-- `src/lib/incrementalModel.js` — "Each run takes": `incrementalChoices`, `incrementalDraft`, `incrementalBody` (none / `period` / `watermark` + `reloadDays`).
+- `src/lib/incrementalModel.js` — "Each run takes": `incrementalChoices`, `incrementalDraft`, `incrementalBody` (none / `period` + `historyFrom`/`pieceSize` (`PIECE_SIZES`, jobs 3.6; sent only with `period`) / `watermark` + `reloadDays`).
 - `src/lib/newJobModel.js` — `newJobFrom(params, actions)` (untrusted link → draft), `newJobQuery()`, `NEW_JOB_KEYS`.
 - `src/lib/parametersModel.js` — procedure parameter rows ⇄ text, `{window.from}`/`{window.to}` bindings from the run contract.
 - `src/pages/jobsList.js` — pure: `jobState`, `isSystemJob`, `describeCron`, `nextRunLabel`, `prepareJobs` (search/sort), `latestByJob`, `progressStale` (`SILENT_MS`), `timezoneProblem`, `pausedNotice` (the "saved, paused" bar above the list after a save). `multiPick.js`, `relativeTime.js` — small helpers.

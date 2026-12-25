@@ -19,7 +19,7 @@ import { useRunContract } from '../useRunContract.js'
 import { useJobsUrl } from '../useJobsUrl.js'
 import { useJobChainController } from '../useJobChainController.js'
 import { acceptableFields } from '../lib/jobChainModel.js'
-import { incrementalChoices, incrementalDraft, incrementalBody } from '../lib/incrementalModel.js'
+import { incrementalChoices, incrementalDraft, incrementalBody, PIECE_SIZES } from '../lib/incrementalModel.js'
 import { newJobFrom, NEW_JOB_KEYS } from '../lib/newJobModel.js'
 import './Jobs.css'
 
@@ -849,6 +849,28 @@ function JobEditor({ job, jobs, actions, onCancel, onSaved, stepKey, onStep }) {
                 {on.help} A range given when it is started (by a workflow, or by the job before it) always wins.
               </span>
             </div>
+            {on.value === 'period' && (
+              <>
+                <div className="jb-field">
+                  <label htmlFor="jb-history-from">Load history from</label>
+                  <input id="jb-history-from" type="date"
+                    value={draft.historyFrom} onChange={(e) => patch({ historyFrom: e.target.value })} />
+                  <span className="jb-help">
+                    Where the first run starts (UTC). Empty: the first run takes everything up to now.
+                  </span>
+                </div>
+                <div className="jb-field">
+                  <label htmlFor="jb-piece">Until caught up, load</label>
+                  <select id="jb-piece" value={draft.pieceSize} onChange={(e) => patch({ pieceSize: e.target.value })}>
+                    {PIECE_SIZES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+                  </select>
+                  <span className="jb-help">
+                    For a big history: each run loads one piece, the next starts as soon as it succeeds, and once
+                    caught up the job runs on its schedule. A failed piece is tried again, never skipped.
+                  </span>
+                </div>
+              </>
+            )}
             {on.value === 'watermark' && (
               <div className="jb-field">
                 <label htmlFor="jb-reload">Also re-read the last</label>
