@@ -40,8 +40,9 @@ function StatePill({ state }) {
   return <span className={`jb-pill jb-pill--${state}`}>{STATE_LABELS[state] || state}</span>
 }
 
-// SIX STATUSES, not three. The executor and the reaper between them write
-// running · success · failed · skipped · timedOut · interrupted, and this used
+// SEVEN STATUSES, not three. The executor and the reaper between them write
+// running · waiting (handed to a workflow) · success · failed · skipped ·
+// timedOut · interrupted, and this used
 // to tone anything that was not success or failed as "busy" — so a job the
 // reaper gave up on, and one abandoned by a deploy, both rendered in the same
 // colour as one that is happily running right now. Three different situations,
@@ -52,17 +53,20 @@ const RUN_TONES = {
   timedOut: 'bad',
   interrupted: 'warn',
   skipped: 'warn',
-  running: 'busy'
+  running: 'busy',
+  waiting: 'busy'
 }
 const RUN_LABELS = {
   timedOut: 'timed out',
   interrupted: 'interrupted',
-  skipped: 'skipped'
+  skipped: 'skipped',
+  waiting: 'waiting for workflow'
 }
 const RUN_TITLES = {
   timedOut: 'Ran past its "give up after" and was given up on — the lock was released so the job could run again.',
   interrupted: 'The process shut down while this was running.',
-  skipped: 'Not run — the previous occurrence was still going, or the action was not registered.'
+  skipped: 'Not run — the previous occurrence was still going, or the action was not registered.',
+  waiting: 'Started a workflow and waits for it to finish. Its period counts as loaded only when the workflow succeeds; no word back within "give up after" and it is timed out.'
 }
 
 function RunPill({ status }) {
